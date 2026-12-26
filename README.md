@@ -1,29 +1,43 @@
-
 # Watch-Tower
-🛡️ A modular bug bounty watch system to manage programs, track subdomains, and monitor live targets. Built for automation and scale.
 
-# watchtower
-welcome to my watch tower 
-##  zshrc configrution 
-add following lines to your `./zshrc`  file :
-```bash 
-alias watch_sync _programs="/home/navid/watch_tower/programs/watch_sync_programs.py"
-alias watch_subfinder="/home/navid/watch_tower/enum/watch_subfinder.py"
-alias watch_crtsh="/home/navid/watch_tower/enum/watch_crtsh.py"
-alias watch_waybackurl="/home/navid/watch_tower/enum/watch_waybackurl.py"
-alias watch_dnsdump="/home/navid/watch_tower/enum/watch_dnsdump.py"
-alias watch_enum_all="/home/navid/watch_tower/enum/watch_enum_all.py"
-alias watch_enum_program="/home/navid/watch_tower/enum/watch_enum_program.py"
-alias watch_ns="/home/navid/watch_tower/ns/watch_ns.py"
-alias watch_ns="/home/navid/watch_tower/ns/watch_ns.py"
-alias watch_brute="/home/navid/watch_tower/ns/watch_brute.py"
-alias watch_ns_all="/home/navid/watch_tower/ns/watch_ns_all.py"
-alias watch_abuseipdb="/home/navid/watch_tower/enum/watch_abuseipdb.py"
-alias watch_httpx="/home/navid/watch_tower/http/watch_httpx.py"
-alias watch_http_all="/home/navid/watch_tower/http/watch_http_all.py"
-alias watch_nuclei_all="/home/navid/watch_tower/nuclei/watch_nuclei_all.py"
+This is the monitoring setup I use for bug bounty. It keeps track of programs, enumerates subdomains, checks which hosts are alive, and runs follow-up checks on the ones that are. Most of it is small Python scripts that each do one step, wired together with cron and shell aliases.
 
+It is a personal workflow more than a polished product. Expect to adjust paths and config for your own machine.
 
+## Layout
+
+- `programs/` — syncing and tracking bug bounty programs
+- `enum/` — subdomain enumeration (subfinder, crt.sh, wayback, DNSDumpster, AbuseIPDB, VirusTotal)
+- `ns/` — DNS resolution, brute forcing, wordlists
+- `http/` — probing live hosts with httpx
+- `nuclei/` — running nuclei against collected targets
+- `database/` — storage layer
+
+## Setup
+
+```bash
+git clone https://github.com/NavidSec/Watch-Tower.git
+cd Watch-Tower
+pip install -r requirements.txt
 ```
 
+Configuration lives in `config.py`. Set the working directory and wordlist paths for your machine, and provide secrets through environment variables — never commit them:
 
+```bash
+export TELEGRAM_BOT_TOKEN="..."   # optional, for notifications
+export VIRUSTOTAL_API_KEYS="key1,key2"  # optional
+```
+
+I run the individual scripts through shell aliases, for example:
+
+```bash
+alias watch_subfinder="python3 $HOME/watch_tower/enum/watch_subfinder.py"
+alias watch_httpx="python3 $HOME/watch_tower/http/watch_httpx.py"
+alias watch_nuclei_all="python3 $HOME/watch_tower/nuclei/watch_nuclei_all.py"
+```
+
+Only scan targets that are in scope for a program you participate in, or that you own.
+
+## License
+
+Apache-2.0. See [LICENSE](LICENSE).
