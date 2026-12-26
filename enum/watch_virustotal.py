@@ -10,11 +10,7 @@ from db import *
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-API_KEYS = [
-    '98998e67521c632726585193592b2d2488c5a333cf5de3e3b2a8f4ca7f0bed48',
-    'af38997f62e9abb69387b4e8bc2e8fc4e276aef49985c9d408b9ea32d6d5f43a',
-    '9bb6167748dd5b296a98aaa0d70e43edf5c7fd24afae7e489ac3dc7ee82f5f68'
-]
+API_KEYS = [ k.strip() for k in os.environ.get("VIRUSTOTAL_API_KEYS","").split(",") if k.strip() ]
 SECONDS_BETWEEN_USES = 3
 api_usage = {key: 0 for key in API_KEYS}
 api_queue = deque(API_KEYS)
